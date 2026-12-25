@@ -1,6 +1,6 @@
 # 25 Desember 2026
 
-# Fondasi & Data Layer
+## Fondasi & Data Layer
 
 - Menambahkan fungsi SaveSession dan ClearSession ke TokenManager
 - Menambahkan TokenManager untuk mengelola token autentikasi dan data sesi pengguna
