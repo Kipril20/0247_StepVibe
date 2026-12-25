@@ -22,3 +22,16 @@ class TokenManager(private val context: Context) {
     val userRole: Flow<String?> = context.dataStore.data.map { it[USER_ROLE] }
     val userName: Flow<String?> = context.dataStore.data.map { it[USER_NAME] }
 
+    suspend fun saveSession(access: String, refresh: String, role: String, name: String) {
+        context.dataStore.edit { prefs ->
+            prefs[ACCESS_TOKEN] = access
+            prefs[REFRESH_TOKEN] = refresh
+            prefs[USER_ROLE] = role
+            prefs[USER_NAME] = name
+        }
+    }
+
+    suspend fun clearSession() {
+        context.dataStore.edit { it.clear() }
+    }
+}
