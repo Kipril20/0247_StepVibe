@@ -19,3 +19,18 @@ interface ApiService {
 
     @PUT("profile")
     suspend fun updateProfile(@Body user: User): Response<ApiResponse<Any>>
+
+    @GET("step-logs")
+    suspend fun getStepLogs(
+        @Query("q") query: String? = null,
+        @Query("tanggal") tanggal: String? = null
+    ): Response<ApiResponse<List<StepLog>>>
+
+    @POST("step-logs")
+    suspend fun createStepLog(@Body log: StepLog): Response<ApiResponse<StepLog>>
+
+    @PUT("step-logs/{id}")
+    suspend fun updateStepLog(@Path("id") id: Int, @Body log: StepLog): Response<ApiResponse<Any>>
+
+    @DELETE("step-logs/{id}")
+    suspend fun deleteStepLog(@Path("id") id: Int): Response<ApiResponse<Any>>
