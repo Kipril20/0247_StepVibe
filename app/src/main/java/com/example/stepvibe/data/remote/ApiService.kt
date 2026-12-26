@@ -34,3 +34,15 @@ interface ApiService {
 
     @DELETE("step-logs/{id}")
     suspend fun deleteStepLog(@Path("id") id: Int): Response<ApiResponse<Any>>
+
+    @GET("reminders")
+    suspend fun getReminders(@Query("q") query: String? = null): Response<ApiResponse<List<DailyReminder>>>
+
+    @POST("reminders")
+    suspend fun createReminder(@Body reminder: DailyReminder): Response<ApiResponse<Any>>
+
+    @PUT("reminders/{id}")
+    suspend fun updateReminder(@Path("id") id: Int, @Body reminder: DailyReminder): Response<ApiResponse<Any>>
+
+    @DELETE("reminders/{id}")
+    suspend fun deleteReminder(@Path("id") id: Int): Response<ApiResponse<Any>>
