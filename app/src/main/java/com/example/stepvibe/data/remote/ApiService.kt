@@ -46,3 +46,16 @@ interface ApiService {
 
     @DELETE("reminders/{id}")
     suspend fun deleteReminder(@Path("id") id: Int): Response<ApiResponse<Any>>
+
+    @GET("badges")
+    suspend fun getBadges(@Query("q") query: String? = null): Response<ApiResponse<List<AchievementBadge>>>
+
+    @POST("badges")
+    suspend fun createBadge(@Body badge: AchievementBadge): Response<ApiResponse<Any>>
+
+    @PUT("badges/{id}")
+    suspend fun updateBadge(@Path("id") id: Int, @Body badge: AchievementBadge): Response<ApiResponse<Any>>
+
+    @DELETE("badges/{id}")
+    suspend fun deleteBadge(@Path("id") id: Int): Response<ApiResponse<Any>>
+}
