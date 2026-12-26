@@ -26,3 +26,8 @@ class LocalFileHelper(private val context: Context) {
         file.writeText(content)
         return file
     }
+
+    fun listReportFiles(): List<File> =
+        reportsDir.listFiles()?.filter { it.isFile && it.extension == "csv" }
+            ?.sortedByDescending { it.lastModified() }
+            ?: emptyList()
