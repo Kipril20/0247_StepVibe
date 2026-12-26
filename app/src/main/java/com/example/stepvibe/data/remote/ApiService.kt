@@ -13,3 +13,9 @@ interface ApiService {
 
     @POST("auth/refresh")
     suspend fun refreshToken(@Body request: RefreshRequest): Response<ApiResponse<AuthData>>
+
+    @GET("profile")
+    suspend fun getProfile(): Response<ApiResponse<User>>
+
+    @PUT("profile")
+    suspend fun updateProfile(@Body user: User): Response<ApiResponse<Any>>
