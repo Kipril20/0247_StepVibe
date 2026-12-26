@@ -31,3 +31,7 @@ class LocalFileHelper(private val context: Context) {
         reportsDir.listFiles()?.filter { it.isFile && it.extension == "csv" }
             ?.sortedByDescending { it.lastModified() }
             ?: emptyList()
+
+    fun readFileContent(file: File): String =
+        if (file.exists()) file.readText() else ""
+}
