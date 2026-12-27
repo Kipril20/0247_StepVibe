@@ -15,3 +15,11 @@
 - Kontrak Endpoint Jaringan (API Service): mendefinisikan endpoint auth (register, login, refresh), profil (getProfile, updateProfile), step log CRUD, daily reminders, dan achievement badges.
 - Konfigurasi Klien HTTP (RetrofitClient): menyiapkan interceptor autentikasi dan logging untuk koneksi API.
 - Penyimpanan & Laporan Lokal (LocalFileHelper): mengelola direktori laporan internal, ekspor CSV step log, daftar file laporan, dan pembacaan isi file (readFileContent).
+
+
+# 27 Desember 2026
+## State Management, Utilitas & Navigasi Aplikasi
+
+- Manajemen State & Logika Bisnis (feat(viewmodel)): membangun UiState, inisialisasi & auth (login, register, logout), manajemen step log + refresh, daily reminders, badges, updateProfile, serta ekspor/pemilihan/refresh laporan CSV di MainViewModel.
+- Utilitas Sistem (feat(util)): menambahkan NotificationHelper untuk notifikasi pengingat lokal.
+- Arsitektur Navigasi (feat(navigation)): mendefinisikan sealed class rute navigasi, data class NavItem, dan StepVibeNavGraph lengkap dengan bottom navigation bar.
