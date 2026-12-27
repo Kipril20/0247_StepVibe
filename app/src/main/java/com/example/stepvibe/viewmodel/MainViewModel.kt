@@ -58,3 +58,88 @@ class MainViewModel(
     fun clearMessages() {
         _uiState.value = _uiState.value.copy(errorMessage = null, successMessage = null)
     }
+
+    fun login(email: String, password: String) {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(isLoading = true, errorMessage = null)
+            try {
+                val res = api.login(LoginRequest(email.trim(), password))
+                val auth = res.body()?.data
+                if (res.isSuccessful && auth != null) {
+                    tokenManager.saveSession(
+                        access = auth.accessToken,
+                        refresh = auth.refreshToken,
+                        role = auth.user.role,
+                        name = auth.user.nama
+                    )
+                    _uiState.value = _uiState.value.copy(
+                        isLoading = false,
+                        isLoggedIn = true,
+                        userRole = auth.user.role,
+                        userName = auth.user.nama,
+                        profile = auth.user,
+                        successMessage = "Login berhasil"
+                    )
+                    refreshAllData()
+                } else {
+                    _uiState.value = _uiState.value.copy(
+                        isLoading = false,
+                        errorMessage = res.body()?.message ?: "Login gagal"
+                    )
+                }
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(
+                    isLoading = false,
+                    errorMessage = e.localizedMessage ?: "Gagal terhubung ke server"
+                )
+            }
+        }
+    }
+
+    fun register(
+        nama: String,
+        email: String,
+        password: String,
+        tinggiBadan: Double,
+        beratBadan: Double,
+        onSuccess: () -> Unit
+    ) {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(isLoading = true, errorMessage = null)
+            try {
+                val res = api.register(
+                    RegisterRequest(
+                        nama = nama.trim(),
+                        email = email.trim(),
+                        password = password,
+                        tinggiBadan = tinggiBadan,
+                        beratBadan = beratBadan
+                    )
+                )
+                if (res.isSuccessful) {
+                    _uiState.value = _uiState.value.copy(
+                        isLoading = false,
+                        successMessage = "Registrasi berhasil, silakan login"
+                    )
+                    onSuccess()
+                } else {
+                    _uiState.value = _uiState.value.copy(
+                        isLoading = false,
+                        errorMessage = res.body()?.message ?: "Registrasi gagal"
+                    )
+                }
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(
+                    isLoading = false,
+                    errorMessage = e.localizedMessage ?: "Gagal mendaftar"
+                )
+            }
+        }
+    }
+
+    fun logout() {
+        viewModelScope.launch {
+            tokenManager.clearSession()
+            _uiState.value = UiState(reportFiles = fileHelper.listReportFiles())
+        }
+    }
