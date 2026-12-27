@@ -143,3 +143,94 @@ class MainViewModel(
             _uiState.value = UiState(reportFiles = fileHelper.listReportFiles())
         }
     }
+
+    fun refreshAllData() {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(isLoading = true)
+            try {
+                api.getProfile().body()?.data?.let { user ->
+                    _uiState.value = _uiState.value.copy(
+                        profile = user,
+                        userRole = user.role,
+                        userName = user.nama
+                    )
+                }
+                loadStepLogs()
+                loadReminders()
+                loadBadges()
+                refreshLocalReports()
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(errorMessage = e.localizedMessage)
+            } finally {
+                _uiState.value = _uiState.value.copy(isLoading = false)
+            }
+        }
+    }
+
+    fun loadStepLogs(query: String? = null) {
+        viewModelScope.launch {
+            try {
+                val res = api.getStepLogs(query = query?.takeIf { it.isNotBlank() })
+                if (res.isSuccessful) {
+                    _uiState.value = _uiState.value.copy(stepLogs = res.body()?.data.orEmpty())
+                }
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(errorMessage = e.localizedMessage)
+            }
+        }
+    }
+
+    fun addStepLog(tanggal: String, langkah: Int, catatan: String) {
+        viewModelScope.launch {
+            try {
+                val res = api.createStepLog(
+                    StepLog(tanggal = tanggal, jumlahLangkah = langkah, catatan = catatan)
+                )
+                if (res.isSuccessful) {
+                    _uiState.value = _uiState.value.copy(successMessage = "Catatan langkah ditambahkan")
+                    loadStepLogs()
+                } else {
+                    _uiState.value = _uiState.value.copy(
+                        errorMessage = res.body()?.message ?: "Gagal menambah catatan"
+                    )
+                }
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(errorMessage = e.localizedMessage)
+            }
+        }
+    }
+
+    fun updateStepLog(id: Int, tanggal: String, langkah: Int, catatan: String) {
+        viewModelScope.launch {
+            try {
+                val res = api.updateStepLog(
+                    id,
+                    StepLog(idLog = id, tanggal = tanggal, jumlahLangkah = langkah, catatan = catatan)
+                )
+                if (res.isSuccessful) {
+                    _uiState.value = _uiState.value.copy(successMessage = "Catatan langkah diperbarui")
+                    loadStepLogs()
+                } else {
+                    _uiState.value = _uiState.value.copy(
+                        errorMessage = res.body()?.message ?: "Gagal memperbarui catatan"
+                    )
+                }
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(errorMessage = e.localizedMessage)
+            }
+        }
+    }
+
+    fun deleteStepLog(id: Int) {
+        viewModelScope.launch {
+            try {
+                val res = api.deleteStepLog(id)
+                if (res.isSuccessful) {
+                    _uiState.value = _uiState.value.copy(successMessage = "Catatan langkah dihapus")
+                    loadStepLogs()
+                }
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(errorMessage = e.localizedMessage)
+            }
+        }
+    }
