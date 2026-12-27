@@ -289,3 +289,50 @@ class MainViewModel(
             }
         }
     }
+
+    fun loadBadges(query: String? = null) {
+        viewModelScope.launch {
+            try {
+                val res = api.getBadges(query?.takeIf { it.isNotBlank() })
+                if (res.isSuccessful) {
+                    _uiState.value = _uiState.value.copy(badges = res.body()?.data.orEmpty())
+                }
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(errorMessage = e.localizedMessage)
+            }
+        }
+    }
+
+    fun addBadge(nama: String, deskripsi: String, syaratLangkah: Int) {
+        viewModelScope.launch {
+            try {
+                val res = api.createBadge(
+                    AchievementBadge(namaBadge = nama, deskripsi = deskripsi, syaratLangkah = syaratLangkah)
+                )
+                if (res.isSuccessful) {
+                    _uiState.value = _uiState.value.copy(successMessage = "Lencana ditambahkan")
+                    loadBadges()
+                } else {
+                    _uiState.value = _uiState.value.copy(
+                        errorMessage = res.body()?.message ?: "Khusus Admin"
+                    )
+                }
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(errorMessage = e.localizedMessage)
+            }
+        }
+    }
+
+    fun deleteBadge(id: Int) {
+        viewModelScope.launch {
+            try {
+                val res = api.deleteBadge(id)
+                if (res.isSuccessful) {
+                    _uiState.value = _uiState.value.copy(successMessage = "Lencana dihapus")
+                    loadBadges()
+                }
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(errorMessage = e.localizedMessage)
+            }
+        }
+    }
