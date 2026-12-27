@@ -27,3 +27,34 @@ data class UiState(
     val errorMessage: String? = null,
     val successMessage: String? = null
 )
+
+class MainViewModel(
+    private val api: ApiService,
+    private val tokenManager: TokenManager,
+    private val fileHelper: LocalFileHelper
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(UiState())
+    val uiState: StateFlow<UiState> = _uiState.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            val token = tokenManager.accessToken.firstOrNull()
+            val role = tokenManager.userRole.firstOrNull() ?: "user"
+            val name = tokenManager.userName.firstOrNull() ?: ""
+            if (!token.isNullOrBlank()) {
+                _uiState.value = _uiState.value.copy(
+                    isLoggedIn = true,
+                    userRole = role,
+                    userName = name
+                )
+                refreshAllData()
+            } else {
+                refreshLocalReports()
+            }
+        }
+    }
+
+    fun clearMessages() {
+        _uiState.value = _uiState.value.copy(errorMessage = null, successMessage = null)
+    }
