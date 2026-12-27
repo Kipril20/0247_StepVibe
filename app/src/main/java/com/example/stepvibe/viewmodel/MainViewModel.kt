@@ -360,3 +360,21 @@ class MainViewModel(
             }
         }
     }
+
+    fun exportCsvReport() {
+        val file = fileHelper.exportStepLogsToCsv(_uiState.value.stepLogs)
+        _uiState.value = _uiState.value.copy(
+            reportFiles = fileHelper.listReportFiles(),
+            selectedReportContent = fileHelper.readFileContent(file),
+            successMessage = "Laporan tersimpan: ${file.name}"
+        )
+    }
+
+    fun selectReport(file: File) {
+        _uiState.value = _uiState.value.copy(selectedReportContent = fileHelper.readFileContent(file))
+    }
+
+    private fun refreshLocalReports() {
+        _uiState.value = _uiState.value.copy(reportFiles = fileHelper.listReportFiles())
+    }
+}
