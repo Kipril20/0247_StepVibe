@@ -336,3 +336,27 @@ class MainViewModel(
             }
         }
     }
+
+    fun updateProfile(nama: String, tinggi: Double, berat: Double, targetLangkah: Int) {
+        viewModelScope.launch {
+            try {
+                val current = _uiState.value.profile ?: User()
+                val updated = current.copy(
+                    nama = nama,
+                    tinggiBadan = tinggi,
+                    beratBadan = berat,
+                    targetLangkah = targetLangkah
+                )
+                val res = api.updateProfile(updated)
+                if (res.isSuccessful) {
+                    _uiState.value = _uiState.value.copy(
+                        profile = updated,
+                        userName = nama,
+                        successMessage = "Profil diperbarui"
+                    )
+                }
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(errorMessage = e.localizedMessage)
+            }
+        }
+    }
