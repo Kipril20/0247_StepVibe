@@ -30,3 +30,5 @@ sealed class Routes(val route: String) {
     data object Reports : Routes("reports")
     data object Profile : Routes("profile")
 }
+
+private data class NavItem(val route: String, val label: String, val icon: ImageVector)
