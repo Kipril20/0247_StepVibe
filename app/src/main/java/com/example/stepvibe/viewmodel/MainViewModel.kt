@@ -234,3 +234,58 @@ class MainViewModel(
             }
         }
     }
+
+    fun loadReminders(query: String? = null) {
+        viewModelScope.launch {
+            try {
+                val res = api.getReminders(query?.takeIf { it.isNotBlank() })
+                if (res.isSuccessful) {
+                    _uiState.value = _uiState.value.copy(reminders = res.body()?.data.orEmpty())
+                }
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(errorMessage = e.localizedMessage)
+            }
+        }
+    }
+
+    fun addReminder(judul: String, waktu: String, hariAktif: String) {
+        viewModelScope.launch {
+            try {
+                val res = api.createReminder(
+                    DailyReminder(judul = judul, waktuPengingat = waktu, hariAktif = hariAktif, isActive = 1)
+                )
+                if (res.isSuccessful) {
+                    _uiState.value = _uiState.value.copy(successMessage = "Pengingat ditambahkan")
+                    loadReminders()
+                }
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(errorMessage = e.localizedMessage)
+            }
+        }
+    }
+
+    fun toggleReminder(reminder: DailyReminder) {
+        viewModelScope.launch {
+            try {
+                val updated = reminder.copy(isActive = if (reminder.isActive == 1) 0 else 1)
+                val res = api.updateReminder(reminder.idReminder, updated)
+                if (res.isSuccessful) loadReminders()
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(errorMessage = e.localizedMessage)
+            }
+        }
+    }
+
+    fun deleteReminder(id: Int) {
+        viewModelScope.launch {
+            try {
+                val res = api.deleteReminder(id)
+                if (res.isSuccessful) {
+                    _uiState.value = _uiState.value.copy(successMessage = "Pengingat dihapus")
+                    loadReminders()
+                }
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(errorMessage = e.localizedMessage)
+            }
+        }
+    }
