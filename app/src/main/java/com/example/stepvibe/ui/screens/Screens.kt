@@ -335,3 +335,32 @@ fun BadgeScreen(viewModel: MainViewModel, uiState: UiState) {
         }
     }
 }
+
+@Composable
+fun ReportScreen(viewModel: MainViewModel, uiState: UiState) {
+    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+        Text("Laporan Internal Storage (.csv)", style = MaterialTheme.typography.titleLarge)
+        Spacer(Modifier.height(8.dp))
+        Button(onClick = { viewModel.exportCsvReport() }) {
+            Text("Ekspor CSV dari Riwayat Langkah")
+        }
+        Spacer(Modifier.height(12.dp))
+
+        LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            items(uiState.reportFiles) { file ->
+                Card(
+                    modifier = Modifier.fillMaxWidth().clickable { viewModel.selectReport(file) }
+                ) {
+                    Text(file.name, modifier = Modifier.padding(12.dp))
+                }
+            }
+        }
+
+        if (uiState.selectedReportContent.isNotBlank()) {
+            Spacer(Modifier.height(8.dp))
+            Surface(tonalElevation = 2.dp, modifier = Modifier.fillMaxWidth().heightIn(max = 180.dp)) {
+                Text(uiState.selectedReportContent, modifier = Modifier.padding(10.dp), style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
+}
