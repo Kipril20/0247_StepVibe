@@ -128,3 +128,98 @@ fun RegisterScreen(
         }
     }
 }
+
+@Composable
+fun DashboardScreen(viewModel: MainViewModel, uiState: UiState) {
+    var search by remember { mutableStateOf("") }
+    var showAddDialog by remember { mutableStateOf(false) }
+    var tanggal by remember { mutableStateOf("2026-12-25") }
+    var langkah by remember { mutableStateOf("8000") }
+    var catatan by remember { mutableStateOf("") }
+
+    val totalLangkah = uiState.stepLogs.sumOf { it.jumlahLangkah }
+    val target = uiState.profile?.targetLangkah ?: 10000
+    val progress = (totalLangkah.toFloat() / target.coerceAtLeast(1)).coerceIn(0f, 1f)
+
+    Scaffold(
+        floatingActionButton = {
+            FloatingActionButton(onClick = { showAddDialog = true }) {
+                Icon(Icons.Default.Add, contentDescription = "Tambah Langkah")
+            }
+        }
+    ) { padding ->
+        Column(modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp)) {
+            Text("Halo, ${uiState.userName.ifBlank { "Pengguna" }}", style = MaterialTheme.typography.titleLarge)
+            Spacer(Modifier.height(8.dp))
+
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text("Total Langkah: $totalLangkah / $target")
+                    Spacer(Modifier.height(8.dp))
+                    LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = search,
+                    onValueChange = { search = it },
+                    label = { Text("Cari tanggal / catatan") },
+                    modifier = Modifier.weight(1f)
+                )
+                Button(onClick = { viewModel.loadStepLogs(search) }) {
+                    Text("Cari")
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(uiState.stepLogs, key = { it.idLog }) { log ->
+                    Card(modifier = Modifier.fillMaxWidth()) {
+                        Row(
+                            modifier = Modifier.padding(12.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("${log.tanggal} • ${log.jumlahLangkah} langkah", style = MaterialTheme.typography.titleSmall)
+                                Text("${log.jarakKm} km • ${log.kaloriTerbakar} kkal")
+                                if (!log.catatan.isNullOrBlank()) Text(log.catatan, style = MaterialTheme.typography.bodySmall)
+                            }
+                            IconButton(onClick = { viewModel.deleteStepLog(log.idLog) }) {
+                                Icon(Icons.Default.Delete, contentDescription = "Hapus")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (showAddDialog) {
+        AlertDialog(
+            onDismissRequest = { showAddDialog = false },
+            title = { Text("Catat Langkah Harian") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(value = tanggal, onValueChange = { tanggal = it }, label = { Text("Tanggal (YYYY-MM-DD)") })
+                    OutlinedTextField(value = langkah, onValueChange = { langkah = it }, label = { Text("Jumlah Langkah") })
+                    OutlinedTextField(value = catatan, onValueChange = { catatan = it }, label = { Text("Catatan") })
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val steps = langkah.toIntOrNull() ?: 0
+                    if (steps > 0) {
+                        viewModel.addStepLog(tanggal, steps, catatan)
+                        showAddDialog = false
+                    }
+                }) { Text("Simpan") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showAddDialog = false }) { Text("Batal") }
+            }
+        )
+    }
+}
