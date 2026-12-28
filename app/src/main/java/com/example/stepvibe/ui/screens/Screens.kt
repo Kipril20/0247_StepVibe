@@ -277,3 +277,61 @@ fun ReminderScreen(viewModel: MainViewModel, uiState: UiState) {
         }
     }
 }
+
+@Composable
+fun BadgeScreen(viewModel: MainViewModel, uiState: UiState) {
+    val isAdmin = uiState.userRole == "admin"
+    var nama by remember { mutableStateOf("") }
+    var deskripsi by remember { mutableStateOf("") }
+    var syarat by remember { mutableStateOf("10000") }
+
+    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+        Text(
+            if (isAdmin) "Master Lencana (Admin)" else "Katalog Lencana",
+            style = MaterialTheme.typography.titleLarge
+        )
+        Spacer(Modifier.height(8.dp))
+
+        if (isAdmin) {
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(value = nama, onValueChange = { nama = it }, label = { Text("Nama Lencana") }, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = deskripsi, onValueChange = { deskripsi = it }, label = { Text("Deskripsi") }, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = syarat, onValueChange = { syarat = it }, label = { Text("Syarat Langkah") }, modifier = Modifier.fillMaxWidth())
+                    Button(onClick = {
+                        val reqSteps = syarat.toIntOrNull() ?: 10000
+                        if (nama.isNotBlank() && deskripsi.isNotBlank()) {
+                            viewModel.addBadge(nama.trim(), deskripsi.trim(), reqSteps)
+                            nama = ""
+                            deskripsi = ""
+                        }
+                    }) { Text("Simpan Lencana") }
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+        }
+
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(uiState.badges, key = { it.idBadge }) { badge ->
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier.padding(12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(badge.namaBadge, style = MaterialTheme.typography.titleSmall)
+                            Text(badge.deskripsi)
+                            Text("Target: ${badge.syaratLangkah} langkah", style = MaterialTheme.typography.bodySmall)
+                        }
+                        if (isAdmin) {
+                            IconButton(onClick = { viewModel.deleteBadge(badge.idBadge) }) {
+                                Icon(Icons.Default.Delete, contentDescription = "Hapus Lencana")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
