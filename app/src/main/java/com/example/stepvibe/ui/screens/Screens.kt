@@ -364,3 +364,38 @@ fun ReportScreen(viewModel: MainViewModel, uiState: UiState) {
         }
     }
 }
+
+@Composable
+fun ProfileScreen(viewModel: MainViewModel, uiState: UiState, onLogout: () -> Unit) {
+    val profile = uiState.profile
+    var nama by remember(profile) { mutableStateOf(profile?.nama ?: "") }
+    var tinggi by remember(profile) { mutableStateOf((profile?.tinggiBadan ?: 165.0).toString()) }
+    var berat by remember(profile) { mutableStateOf((profile?.beratBadan ?: 60.0).toString()) }
+    var target by remember(profile) { mutableStateOf((profile?.targetLangkah ?: 10000).toString()) }
+
+    Column(modifier = Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("Profil & Target (${uiState.userRole})", style = MaterialTheme.typography.titleLarge)
+        OutlinedTextField(value = nama, onValueChange = { nama = it }, label = { Text("Nama") }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(value = tinggi, onValueChange = { tinggi = it }, label = { Text("Tinggi Badan (cm)") }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(value = berat, onValueChange = { berat = it }, label = { Text("Berat Badan (kg)") }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(value = target, onValueChange = { target = it }, label = { Text("Target Langkah Harian") }, modifier = Modifier.fillMaxWidth())
+
+        Button(
+            onClick = {
+                viewModel.updateProfile(
+                    nama = nama.trim(),
+                    tinggi = tinggi.toDoubleOrNull() ?: 165.0,
+                    berat = berat.toDoubleOrNull() ?: 60.0,
+                    targetLangkah = target.toIntOrNull() ?: 10000
+                )
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) { Text("Simpan Profil") }
+
+        OutlinedButton(onClick = onLogout, modifier = Modifier.fillMaxWidth()) {
+            Text("Logout")
+        }
+
+        uiState.successMessage?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
+    }
+}
