@@ -71,3 +71,60 @@ fun LoginScreen(
         }
     }
 }
+
+@Composable
+fun RegisterScreen(
+    uiState: UiState,
+    onRegister: (String, String, String, Double, Double) -> Unit,
+    onBackLogin: () -> Unit,
+    onClearMessage: () -> Unit
+) {
+    var nama by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var tinggi by remember { mutableStateOf("165") }
+    var berat by remember { mutableStateOf("60") }
+
+    Column(
+        modifier = Modifier.fillMaxSize().padding(24.dp),
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text("Daftar Akun StepVibe", style = MaterialTheme.typography.headlineSmall)
+        Spacer(Modifier.height(16.dp))
+
+        OutlinedTextField(value = nama, onValueChange = { nama = it; onClearMessage() }, label = { Text("Nama") }, modifier = Modifier.fillMaxWidth())
+        Spacer(Modifier.height(8.dp))
+        OutlinedTextField(value = email, onValueChange = { email = it }, label = { Text("Email") }, modifier = Modifier.fillMaxWidth())
+        Spacer(Modifier.height(8.dp))
+        OutlinedTextField(value = password, onValueChange = { password = it }, label = { Text("Password (min. 8)") }, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(value = tinggi, onValueChange = { tinggi = it }, label = { Text("Tinggi (cm)") }, modifier = Modifier.weight(1f))
+            OutlinedTextField(value = berat, onValueChange = { berat = it }, label = { Text("Berat (kg)") }, modifier = Modifier.weight(1f))
+        }
+        Spacer(Modifier.height(16.dp))
+
+        Button(
+            onClick = {
+                onRegister(
+                    nama,
+                    email,
+                    password,
+                    tinggi.toDoubleOrNull() ?: 165.0,
+                    berat.toDoubleOrNull() ?: 60.0
+                )
+            },
+            enabled = !uiState.isLoading,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Daftar")
+        }
+        TextButton(onClick = onBackLogin, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+            Text("Kembali ke Login")
+        }
+
+        uiState.errorMessage?.let {
+            Text(it, color = MaterialTheme.colorScheme.error)
+        }
+    }
+}
