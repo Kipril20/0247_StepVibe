@@ -223,3 +223,57 @@ fun DashboardScreen(viewModel: MainViewModel, uiState: UiState) {
         )
     }
 }
+
+@Composable
+fun ReminderScreen(viewModel: MainViewModel, uiState: UiState) {
+    val context = LocalContext.current
+    var judul by remember { mutableStateOf("") }
+    var waktu by remember { mutableStateOf("07:00:00") }
+
+    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+        Text("Pengingat Harian", style = MaterialTheme.typography.titleLarge)
+        Spacer(Modifier.height(8.dp))
+
+        OutlinedTextField(value = judul, onValueChange = { judul = it }, label = { Text("Judul Pengingat") }, modifier = Modifier.fillMaxWidth())
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(value = waktu, onValueChange = { waktu = it }, label = { Text("Waktu (HH:mm:ss)") }, modifier = Modifier.weight(1f))
+            Button(onClick = {
+                if (judul.isNotBlank()) {
+                    viewModel.addReminder(judul.trim(), waktu.trim(), "Setiap Hari")
+                    judul = ""
+                }
+            }) { Text("Tambah") }
+        }
+        Spacer(Modifier.height(12.dp))
+
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(uiState.reminders, key = { it.idReminder }) { item ->
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier.padding(12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(item.judul, style = MaterialTheme.typography.titleSmall)
+                            Text("${item.waktuPengingat} • ${item.hariAktif}")
+                        }
+                        Switch(
+                            checked = item.isActive == 1,
+                            onCheckedChange = { viewModel.toggleReminder(item) }
+                        )
+                        IconButton(onClick = {
+                            NotificationHelper.showReminderNotification(context, item.judul, item.waktuPengingat)
+                        }) {
+                            Icon(Icons.Default.NotificationsActive, contentDescription = "Tes Notifikasi")
+                        }
+                        IconButton(onClick = { viewModel.deleteReminder(item.idReminder) }) {
+                            Icon(Icons.Default.Delete, contentDescription = "Hapus")
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
