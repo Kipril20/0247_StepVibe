@@ -4,14 +4,13 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.runtime.remember
+import com.example.stepvibe.data.local.LocalFileHelper
+import com.example.stepvibe.data.local.TokenManager
+import com.example.stepvibe.data.remote.RetrofitClient
+import com.example.stepvibe.ui.navigation.StepVibeNavGraph
 import com.example.stepvibe.ui.theme.StepVibeTheme
+import com.example.stepvibe.viewmodel.MainViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -19,29 +18,13 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             StepVibeTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+                val tokenManager = remember { TokenManager(applicationContext) }
+                val apiService = remember { RetrofitClient.create(tokenManager) }
+                val fileHelper = remember { LocalFileHelper(applicationContext) }
+                val viewModel = remember { MainViewModel(apiService, tokenManager, fileHelper) }
+
+                StepVibeNavGraph(viewModel = viewModel)
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    StepVibeTheme {
-        Greeting("Android")
     }
 }
