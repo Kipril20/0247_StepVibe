@@ -23,3 +23,10 @@
 - Manajemen State & Logika Bisnis (feat(viewmodel)): membangun UiState, inisialisasi & auth (login, register, logout), manajemen step log + refresh, daily reminders, badges, updateProfile, serta ekspor/pemilihan/refresh laporan CSV di MainViewModel.
 - Utilitas Sistem (feat(util)): menambahkan NotificationHelper untuk notifikasi pengingat lokal.
 - Arsitektur Navigasi (feat(navigation)): mendefinisikan sealed class rute navigasi, data class NavItem, dan StepVibeNavGraph lengkap dengan bottom navigation bar.
+
+
+# 28 Desember 2026
+## UI Screens & Integrasi Aplikasi
+
+- Implementasi Layar Compose (feat(ui)): membangun seluruh layar utama aplikasi; autentikasi (LoginScreen, RegisterScreen), aktivitas inti (DashboardScreen dengan pencatatan langkah & pencarian), pengingat (RemindersScreen), gamifikasi (BadgesScreen), laporan CSV (ReportScreen), serta akun (ProfileScreen).
+- Wiring Entry Point & Navigasi (feat(app)): menginisialisasi dependensi di level aplikasi dan menghubungkannya dengan StepVibeNavGraph pada MainActivity.
